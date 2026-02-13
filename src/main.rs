@@ -49,8 +49,9 @@ impl QuickLookServer {
         // Using spawn() instead of output() to avoid blocking while Quick Look window is open
         match Command::new("qlmanage").arg("-p").arg(&path).spawn() {
             Ok(_child) => {
-                // Don't wait for the process to complete, as Quick Look runs in a modal window
-                // Just check that it started successfully
+                // The child process is intentionally not tracked or waited on.
+                // This allows Quick Look to remain open even if the MCP server closes,
+                // which is the expected behavior for a preview tool.
                 Ok(CallToolResult::success(vec![Content::text(format!(
                     "Successfully opened Quick Look preview for: {}",
                     path.display()
