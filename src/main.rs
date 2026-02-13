@@ -36,30 +36,25 @@ impl QuickLookServer {
         // Validate that the file exists and canonicalize the path
         let path = match Path::new(file_path).canonicalize() {
             Ok(p) => p,
-            Err(_) => {
+            Err(e) => {
                 return Ok(CallToolResult::error(vec![Content::text(format!(
-                    "File does not exist or cannot be accessed: {}",
-                    file_path
+                    "File does not exist or cannot be accessed: {} - {}",
+                    file_path, e
                 ))]));
             }
         };
 
         // Call qlmanage to preview the file
         // Note: Command::arg() does not perform shell expansion, so this is safe from injection
-        match Command::new("qlmanage").arg("-p").arg(&path).output() {
-            Ok(output) => {
-                if output.status.success() {
-                    Ok(CallToolResult::success(vec![Content::text(format!(
-                        "Successfully opened Quick Look preview for: {}",
-                        path.display()
-                    ))]))
-                } else {
-                    let stderr = String::from_utf8_lossy(&output.stderr);
-                    Ok(CallToolResult::error(vec![Content::text(format!(
-                        "Failed to open Quick Look preview: {}",
-                        stderr
-                    ))]))
-                }
+        // Using spawn() instead of output() to avoid blocking while Quick Look window is open
+        match Command::new("qlmanage").arg("-p").arg(&path).spawn() {
+            Ok(_child) => {
+                // Don't wait for the process to complete, as Quick Look runs in a modal window
+                // Just check that it started successfully
+                Ok(CallToolResult::success(vec![Content::text(format!(
+                    "Successfully opened Quick Look preview for: {}",
+                    path.display()
+                ))]))
             }
             Err(e) => Ok(CallToolResult::error(vec![Content::text(format!(
                 "Failed to execute qlmanage: {}",
