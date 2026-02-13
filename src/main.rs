@@ -33,21 +33,25 @@ impl QuickLookServer {
     ) -> Result<CallToolResult, McpError> {
         let file_path = &input.file_path;
 
-        // Validate that the file exists
-        if !Path::new(file_path).exists() {
-            return Ok(CallToolResult::error(vec![Content::text(format!(
-                "File does not exist: {}",
-                file_path
-            ))]));
-        }
+        // Validate that the file exists and canonicalize the path
+        let path = match Path::new(file_path).canonicalize() {
+            Ok(p) => p,
+            Err(_) => {
+                return Ok(CallToolResult::error(vec![Content::text(format!(
+                    "File does not exist or cannot be accessed: {}",
+                    file_path
+                ))]));
+            }
+        };
 
         // Call qlmanage to preview the file
-        match Command::new("qlmanage").arg("-p").arg(file_path).output() {
+        // Note: Command::arg() does not perform shell expansion, so this is safe from injection
+        match Command::new("qlmanage").arg("-p").arg(&path).output() {
             Ok(output) => {
                 if output.status.success() {
                     Ok(CallToolResult::success(vec![Content::text(format!(
                         "Successfully opened Quick Look preview for: {}",
-                        file_path
+                        path.display()
                     ))]))
                 } else {
                     let stderr = String::from_utf8_lossy(&output.stderr);
