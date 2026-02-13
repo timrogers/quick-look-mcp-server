@@ -38,7 +38,7 @@ impl QuickLookServer {
             Ok(p) => p,
             Err(e) => {
                 return Ok(CallToolResult::error(vec![Content::text(format!(
-                    "File does not exist or cannot be accessed: {} - {}",
+                    "File {} does not exist or cannot be accessed: {}",
                     file_path, e
                 ))]));
             }
