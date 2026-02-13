@@ -26,7 +26,7 @@ impl QuickLookServer {
         }
     }
 
-    #[tool(description = "Preview a file using macOS Quick Look. Accepts a file_path argument and displays the file using qlmanage.")]
+    #[tool(description = "Preview a file using macOS Quick Look. Accepts a file_path argument and displays the file on screen.")]
     async fn preview_file(
         &self,
         Parameters(input): Parameters<PreviewFileInput>,
