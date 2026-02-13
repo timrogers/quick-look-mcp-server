@@ -5,9 +5,7 @@
 ### Features
 
 - ✅ Preview any file using macOS Quick Look
-- ✅ Simple `preview_file` tool
 - ✅ Fast, lightweight Rust implementation
-- ✅ Validates file existence before previewing
 
 ## Installation
 
