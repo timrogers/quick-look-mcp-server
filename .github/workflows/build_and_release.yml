@@ -38,17 +38,17 @@ jobs:
         run: |
           rm target/${{ matrix.job.target }}/release/quick-look-mcp-server.d
           cp target/${{ matrix.job.target }}/release/quick-look-mcp-server* quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}
-      - name: Write Apple signing key to a file (macOS only)
+      - name: Write Apple signing key to a file
         env:
           APPLE_SIGNING_KEY_P12: ${{ secrets.APPLE_SIGNING_KEY_P12 }}
         run: echo "$APPLE_SIGNING_KEY_P12" | base64 -d -o key.p12
         if: env.APPLE_SIGNING_KEY_P12 != ''
-      - name: Write App Store Connect API key to a file (macOS only)
+      - name: Write App Store Connect API key to a file
         env:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
         run: echo "$APP_STORE_CONNECT_API_KEY" > app_store_connect_api_key.json
         if: env.APP_STORE_CONNECT_API_KEY != ''
-      - name: Sign macOS binary (macOS only)
+      - name: Sign macOS binary
         uses: indygreg/apple-code-sign-action@v1
         with:
           input_path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}
@@ -64,12 +64,12 @@ jobs:
         with:
           path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}
           name: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}
-      - name: Archive macOS binary for notarisation (macOS only)
+      - name: Archive macOS binary for notarisation
         run: zip quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}.zip quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}
         if: env.APP_STORE_CONNECT_API_KEY != ''
         env:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-      - name: Notarise signed macOS binary (macOS only)
+      - name: Notarise signed macOS binary
         uses: indygreg/apple-code-sign-action@v1
         with:
           input_path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_${{ matrix.job.binary_name }}.zip
@@ -81,7 +81,7 @@ jobs:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
 
   create_and_sign_macos_universal_binary:
-    name: Create and sign macOS universal binary (macOS only)
+    name: Create and sign macOS universal binary
     permissions: {}
     runs-on: macos-latest
     needs: build
@@ -99,17 +99,17 @@ jobs:
           name: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-aarch64
       - name: Create universal macOS binary
         run: lipo -create -output quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-amd64 quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-aarch64
-      - name: Write Apple signing key to a file (macOS only)
+      - name: Write Apple signing key to a file
         env:
           APPLE_SIGNING_KEY_P12: ${{ secrets.APPLE_SIGNING_KEY_P12 }}
         run: echo "$APPLE_SIGNING_KEY_P12" | base64 -d -o key.p12
         if: env.APPLE_SIGNING_KEY_P12 != ''
-      - name: Write App Store Connect API key to a file (macOS only)
+      - name: Write App Store Connect API key to a file
         env:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
         run: echo "$APP_STORE_CONNECT_API_KEY" > app_store_connect_api_key.json
         if: env.APP_STORE_CONNECT_API_KEY != ''
-      - name: Sign macOS binary (macOS only)
+      - name: Sign macOS binary
         uses: indygreg/apple-code-sign-action@v1
         with:
           input_path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal
@@ -125,12 +125,12 @@ jobs:
         with:
           path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal
           name: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal
-      - name: Archive macOS binary for notarisation (macOS only)
+      - name: Archive macOS binary for notarisation
         run: zip quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal.zip quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal
         if: env.APP_STORE_CONNECT_API_KEY != ''
         env:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-      - name: Notarise signed macOS binary (macOS only)
+      - name: Notarise signed macOS binary
         uses: indygreg/apple-code-sign-action@v1
         with:
           input_path: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal.zip
