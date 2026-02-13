@@ -1,83 +1,101 @@
 # quick-look-mcp-server
 
-An MCP server for macOS to allow agents to present files to users using macOS's Quick Look feature.
+🔎 MCP server for macOS allowing agents to present files to users using Quick Look
 
-## Features
+### Features
 
-- **preview_file tool**: Preview any file using macOS Quick Look
-  - Validates file existence before attempting to preview
-  - Calls `qlmanage -p <path>` under the hood
-  - Returns success/error messages
+- ✅ Preview any file using macOS Quick Look
+- ✅ Simple `preview_file` tool
+- ✅ Fast, lightweight Rust implementation
+- ✅ Validates file existence before previewing
 
 ## Installation
 
-### Prerequisites
-
-- macOS (required for Quick Look functionality)
-- Rust 1.70 or later
-
-### Build from Source
-
-```bash
-cargo build --release
-```
-
-The compiled binary will be available at `target/release/quick-look-mcp-server`.
+* **macOS via [Homebrew](https://brew.sh/)**: `brew tap timrogers/tap && brew install quick-look-mcp-server`
+* **macOS via [Cargo](https://doc.rust-lang.org/cargo/), Rust's package manager**: `cargo install quick-look-mcp-server`
+* **macOS via direct binary download**: Download the [latest release](https://github.com/timrogers/quick-look-mcp-server/releases/latest) for macOS, then copy the binary to `$PATH`
 
 ## Usage
 
-This is an MCP (Model Context Protocol) server that communicates via stdio. It should be configured in your MCP client (e.g., Claude Desktop, VS Code with MCP extension).
+### Visual Studio Code
 
-### Configuration Example
+Use the buttons below to install the server.
 
-Add this to your MCP client configuration:
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=quick-look-mcp-server&config=%7B%22type%22%3A%20%22stdio%22%2C%20%22command%22%3A%20%22quick-look-mcp-server%22%7D) [![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_Server-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=quick-look-mcp-server&config=%7B%22type%22%3A%20%22stdio%22%2C%20%22command%22%3A%20%22quick-look-mcp-server%22%7D&quality=insiders)
 
-```json
-{
-  "mcpServers": {
-    "quick-look": {
-      "command": "/path/to/quick-look-mcp-server/target/release/quick-look-mcp-server"
-    }
-  }
-}
+### Copilot CLI
+
+1. Start the Copilot CLI by running `copilot`.
+2. Run the `/mcp add` command to start adding an MCP server
+3. Enter `quick-look` in the "Name" field.
+4. Enter `quick-look-mcp-server` in the "Command" field.
+5. Enter `"*"` in the "Tools" field.
+6. Save by pressing <kbd>Ctrl</kbd>+<kbd>S</kbd>.
+7. Check that the tool is working by using the prompt `Preview the file at /path/to/example.pdf`.
+
+### Claude Code
+
+1. Install the MCP server with the `claude mcp add-json` command
+
+```bash
+claude mcp add-json quick-look '{"type": "stdio", "command": "quick-look-mcp-server"}'
 ```
 
-### Tool: preview_file
+2. Start Claude Code by running `claude`.
+3. Check that the tool is working by using the prompt `Preview the file at /path/to/example.pdf`.
+
+### With Other MCP Clients
+
+quick-look-mcp-server communicates via stdin/stdout using the MCP protocol, so it can be used with any MCP-compatible client. Simply configure your client to run the `quick-look-mcp-server` binary.
+
+## Available Tools
+
+### `preview_file`
+
+Preview a file using macOS Quick Look.
 
 **Parameters:**
 - `file_path` (string, required): The path to the file to preview
 
-**Example usage:**
+**Example:**
 ```json
 {
-  "tool": "preview_file",
+  "name": "preview_file",
   "arguments": {
     "file_path": "/Users/username/Documents/example.pdf"
   }
 }
 ```
 
-The tool will:
-1. Validate that the file exists
-2. Open the file using Quick Look (`qlmanage -p`)
-3. Return a success or error message
+**Response:**
+```
+Successfully opened Quick Look preview for /Users/username/Documents/example.pdf
+```
 
 ## Development
 
-### Running Tests
+### Building
+
+```bash
+cargo build
+```
+
+### Testing
 
 ```bash
 cargo test
 ```
 
-### Running the Server Manually
+### Running Locally
 
 ```bash
 cargo run
 ```
 
-The server will wait for MCP protocol messages on stdin and respond on stdout.
+## Platform Support
+
+- **macOS**: Required (uses macOS Quick Look via `qlmanage`)
 
 ## License
 
-See LICENSE file for details.
+MIT License - see [LICENSE](LICENSE) for details.
