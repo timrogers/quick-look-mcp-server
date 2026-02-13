@@ -53,7 +53,7 @@ impl QuickLookServer {
                 // This allows Quick Look to remain open even if the MCP server closes,
                 // which is the expected behavior for a preview tool.
                 Ok(CallToolResult::success(vec![Content::text(format!(
-                    "Successfully opened Quick Look preview for: {}",
+                    "Successfully opened Quick Look preview for {}",
                     path.display()
                 ))]))
             }
