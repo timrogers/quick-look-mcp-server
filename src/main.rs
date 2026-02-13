@@ -58,7 +58,8 @@ impl QuickLookServer {
                 ))]))
             }
             Err(e) => Ok(CallToolResult::error(vec![Content::text(format!(
-                "Failed to execute qlmanage: {}",
+                "Failed to open Quick Look preview for {}: {}",
+							  path.display(),
                 e
             ))])),
         }
