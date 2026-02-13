@@ -5,6 +5,8 @@ on: push
 jobs:
   build:
     name: Build and test
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -80,6 +82,7 @@ jobs:
 
   create_and_sign_macos_universal_binary:
     name: Create and sign macOS universal binary (macOS only)
+    permissions: {}
     runs-on: macos-latest
     needs: build
     steps:
@@ -140,6 +143,8 @@ jobs:
 
   cargo_publish_dry_run:
     name: Publish with Cargo in dry-run mode
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -156,6 +161,8 @@ jobs:
 
   create_github_release:
     name: Create release with binary assets
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     needs:
       - build
@@ -184,6 +191,8 @@ jobs:
 
   cargo_publish:
     name: Publish with Cargo to Crates.io
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     needs:
       - create_github_release
