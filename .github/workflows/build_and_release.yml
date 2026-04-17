@@ -182,7 +182,7 @@ jobs:
         with:
           name: quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-universal
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             quick-look-mcp-server_${{ steps.sanitise_ref.outputs.value }}_darwin-amd64
